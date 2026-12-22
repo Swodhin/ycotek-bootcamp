@@ -25,52 +25,60 @@ CONFIG_FILE = (
 
 
 def read_config():
-    """Read pipeline settings from the external JSON configuration."""
     with CONFIG_FILE.open("r", encoding="utf-8") as file:
         return json.load(file)
 
 
-def get_processing_date():
-    """
-    Get the processing date from manual trigger configuration.
-    If no run_date is supplied, fall back to Airflow's data interval.
-    """
-
+def get_run_settings():
     context = get_current_context()
     dag_run = context.get("dag_run")
+    run_conf = (dag_run.conf or {}) if dag_run else {}
 
-    run_conf = dag_run.conf or {} if dag_run else {}
+    load_mode = run_conf.get("load_mode", "daily").lower()
+
+    if load_mode not in {"daily", "historical"}:
+        raise ValueError(
+            "Invalid load_mode. Use 'daily' or 'historical'."
+        )
+
+    if load_mode == "historical":
+        return {
+            "load_mode": "historical",
+            "run_date": None,
+        }
 
     run_date = run_conf.get("run_date")
 
     if not run_date:
         run_date = context["data_interval_start"].strftime("%Y%m%d")
 
-    # Validate YYYYMMDD format.
     try:
         parsed_date = datetime.strptime(run_date, "%Y%m%d")
     except (TypeError, ValueError):
         raise ValueError(
-            "Invalid run_date. Use YYYYMMDD format, "
-            "for example 20261001."
+            "Invalid run_date. Use YYYYMMDD format."
         )
 
     if parsed_date.strftime("%Y%m%d") != run_date:
         raise ValueError("run_date must use YYYYMMDD format.")
 
-    # This DAG is currently configured for October 1–5.
-    if run_date not in {
+    allowed_dates = {
         "20261001",
         "20261002",
         "20261003",
         "20261004",
         "20261005",
-    }:
+    }
+
+    if run_date not in allowed_dates:
         raise ValueError(
-            f"Date {run_date} is outside the assignment processing period."
+            f"Date {run_date} is outside the daily assignment period."
         )
 
-    return run_date
+    return {
+        "load_mode": "daily",
+        "run_date": run_date,
+    }
 
 
 # ============================================================
@@ -87,73 +95,137 @@ def get_processing_date():
         "retries": 2,
         "retry_delay": timedelta(minutes=2),
     },
-    tags=["assignment_2_3", "pipeline"],
+    tags=["assignment_2_3", "pipeline", "historical"],
 )
 def assignment_2_3_pipeline():
 
     config = read_config()
 
     # ========================================================
-    # 3. GET SOURCE FILE SPECIFICATIONS FOR CURRENT RUN
+    # 3. RUN DATABASE SETUP BEFORE INGESTION
+    # ========================================================
+
+    @task
+    def setup_database():
+
+        task_config = read_config()
+        sql_directory = Path(task_config["sql_directory"])
+
+        setup_files = [
+            "01_Bronze_Setup.sql",
+            "02_Silver_Setup.sql",
+            "04_Gold_Setup.sql",
+        ]
+
+        hook = SnowflakeHook(
+            snowflake_conn_id=task_config["snowflake_connection_id"]
+        )
+
+        connection = hook.get_conn()
+        cursor = connection.cursor()
+
+        try:
+            connection.autocommit(True)
+
+            for file_name in setup_files:
+
+                sql_file = sql_directory / file_name
+
+                if not sql_file.is_file():
+                    raise FileNotFoundError(
+                        f"SQL file not found: {sql_file}"
+                    )
+
+                sql = sql_file.read_text(encoding="utf-8")
+                statements = hook.split_sql_string(sql)
+
+                print(f"Executing setup: {file_name}")
+
+                for statement in statements:
+                    if statement.strip():
+                        cursor.execute(statement)
+
+                print(f"Completed setup: {file_name}")
+
+        finally:
+            cursor.close()
+            connection.close()
+
+    database_setup = setup_database()
+
+    # ========================================================
+    # 4. SELECT SOURCE FILES
     # ========================================================
 
     @task
     def get_file_specs():
 
-        run_date = get_processing_date()
-
+        settings = get_run_settings()
         all_files = read_config()["files"]
 
-        selected_files = [
-            spec
-            for spec in all_files
-            if (
-                spec["file"] == "store_region_mapping.csv"
-                or spec["file"].endswith(f"{run_date}.csv")
-                or (
-                    run_date == "20261001"
-                    and spec["file"] == "store_master_20260924.csv"
+        if settings["load_mode"] == "historical":
+
+            selected_files = [
+                spec
+                for spec in all_files
+                if spec.get("historical", False)
+            ]
+
+            if len(selected_files) != 9:
+                raise ValueError(
+                    "Expected 9 historical files. "
+                    "Check the JSON configuration."
                 )
-            )
-        ]
 
-        # Check that the required daily source files exist
-        # in the configuration for this processing date.
-        required_folders = {
-            "item_master",
-            "pos_sales",
-            "inventory_snapshot",
-        }
+        else:
 
-        selected_folders = {
-            spec["folder"]
-            for spec in selected_files
-        }
+            run_date = settings["run_date"]
 
-        missing_folders = required_folders - selected_folders
+            selected_files = [
+                spec
+                for spec in all_files
+                if (
+                    spec["file"] == "store_region_mapping.csv"
+                    or spec["file"].endswith(f"{run_date}.csv")
+                    or (
+                        run_date == "20261001"
+                        and spec["file"] == "store_master_20260924.csv"
+                    )
+                )
+            ]
 
-        if missing_folders:
-            raise ValueError(
-                f"Missing source file specifications for {run_date}: "
-                f"{sorted(missing_folders)}"
-            )
+            required_folders = {
+                "item_master",
+                "pos_sales",
+                "inventory_snapshot",
+            }
+
+            selected_folders = {
+                spec["folder"]
+                for spec in selected_files
+            }
+
+            missing_folders = required_folders - selected_folders
+
+            if missing_folders:
+                raise ValueError(
+                    f"Missing daily source files: {sorted(missing_folders)}"
+                )
 
         if not selected_files:
-            raise ValueError(
-                f"No source files found for {run_date}"
-            )
+            raise ValueError("No source files selected.")
 
-        print(f"Processing date: {run_date}")
-        print(f"Selected {len(selected_files)} source files:")
+        print(f"Load mode: {settings['load_mode']}")
+        print(f"Run date: {settings['run_date']}")
+        print(f"Selected {len(selected_files)} files:")
 
         for spec in selected_files:
-            print(f'- {spec["file"]}')
+            print(f"- {spec['folder']}/{spec['file']}")
 
         return selected_files
 
     @task
     def get_sensor_paths(file_specs):
-
         return [
             f'{spec["folder"]}/{spec["file"]}'
             for spec in file_specs
@@ -163,7 +235,7 @@ def assignment_2_3_pipeline():
     sensor_paths = get_sensor_paths(file_specs)
 
     # ========================================================
-    # 4. WAIT FOR SOURCE FILES
+    # 5. WAIT FOR SOURCE FILES
     # ========================================================
 
     wait_for_files = FileSensor.partial(
@@ -175,14 +247,13 @@ def assignment_2_3_pipeline():
     ).expand(filepath=sensor_paths)
 
     # ========================================================
-    # 5. LOAD SOURCE FILES INTO BRONZE
+    # 6. BRONZE INGESTION
     # ========================================================
 
     @task
     def ingest_file(file_spec):
 
         task_config = read_config()
-
         data_directory = Path(task_config["data_directory"])
 
         local_file = (
@@ -204,12 +275,10 @@ def assignment_2_3_pipeline():
         cursor = connection.cursor()
 
         try:
-
             stage = task_config["stage"]
             stage_folder = file_spec["stage_folder"]
             file_name = file_spec["file"]
 
-            # Upload the local file to Snowflake stage.
             put_sql = f"""
                 PUT file://{local_file}
                 @{stage}/{stage_folder}/
@@ -225,7 +294,6 @@ def assignment_2_3_pipeline():
                 columns + [
                     "SOURCE_FILE",
                     "SOURCE_ROW_NUMBER",
-                    "INGESTED_AT",
                 ]
             )
 
@@ -237,18 +305,19 @@ def assignment_2_3_pipeline():
             select_columns = f"""
                 {source_columns},
                 METADATA$FILENAME,
-                METADATA$FILE_ROW_NUMBER,
-                CURRENT_TIMESTAMP()
+                METADATA$FILE_ROW_NUMBER
             """
 
             safe_file_name = file_name.replace("'", "''")
 
-            # Remove existing Bronze rows for this exact file.
+            safe_table = (
+                f'{task_config["database"]}.'
+                f'{task_config["bronze_schema"]}.'
+                f'{file_spec["table"]}'
+            )
+
             delete_sql = f"""
-                DELETE FROM
-                    {task_config["database"]}.
-                    {task_config["bronze_schema"]}.
-                    {file_spec["table"]}
+                DELETE FROM {safe_table}
                 WHERE RIGHT(
                     SOURCE_FILE,
                     LENGTH('{safe_file_name}')
@@ -257,32 +326,31 @@ def assignment_2_3_pipeline():
 
             cursor.execute(delete_sql)
 
-            # Reload the file into Bronze.
+            file_format = file_spec.get(
+                "file_format",
+                task_config["file_format"],
+            )
+
             copy_sql = f"""
-                COPY INTO
-                    {task_config["database"]}.
-                    {task_config["bronze_schema"]}.
-                    {file_spec["table"]}
+                COPY INTO {safe_table}
                 ({target_columns})
                 FROM (
-                    SELECT {select_columns}
+                    SELECT
+                        {select_columns}
                     FROM @{stage}/{stage_folder}/
                 )
                 FILES = ('{safe_file_name}')
                 FILE_FORMAT = (
-                    FORMAT_NAME = '{task_config["file_format"]}'
+                    FORMAT_NAME = '{file_format}'
                 )
                 FORCE = TRUE
                 ON_ERROR = 'ABORT_STATEMENT'
             """
 
             cursor.execute(copy_sql)
-
             connection.commit()
 
-            print(
-                f"Bronze ingestion completed: {file_name}"
-            )
+            print(f"Bronze ingestion completed: {file_name}")
 
         except Exception:
             connection.rollback()
@@ -295,27 +363,30 @@ def assignment_2_3_pipeline():
     bronze_loads = ingest_file.expand(file_spec=file_specs)
 
     # ========================================================
-    # 6. EXECUTE SQL FILES
+    # 7. RUN TRANSFORMATIONS AFTER INGESTION
     # ========================================================
 
-    
     @task
-    def execute_sql_file(sql_file_name):
+    def execute_sql_pipeline():
 
         task_config = read_config()
+        settings = get_run_settings()
 
         sql_directory = Path(task_config["sql_directory"])
-        sql_file = sql_directory / sql_file_name
 
-        if not sql_file.is_file():
-            raise FileNotFoundError(
-                f"SQL file not found: {sql_file}"
-            )
+        if settings["load_mode"] == "daily":
 
-        sql = sql_file.read_text(encoding="utf-8")
+            sql_files = [
+                "03_Silver_Transformation.sql",
+                "05_Gold_Transformation.sql",
+            ]
 
-        run_date = get_processing_date()
-        sql = sql.replace("{{RUN_DATE}}", run_date)
+        else:
+
+            sql_files = [
+                "03_Historical_Silver_Transformation.sql",
+                "05_Historical_Gold_Transformation.sql",
+            ]
 
         hook = SnowflakeHook(
             snowflake_conn_id=task_config["snowflake_connection_id"]
@@ -325,127 +396,56 @@ def assignment_2_3_pipeline():
         cursor = connection.cursor()
 
         try:
-            # Commit each successful SQL statement independently.
             connection.autocommit(True)
 
-            statements = hook.split_sql_string(sql)
+            for file_name in sql_files:
 
-            for statement in statements:
-                if statement.strip():
-                    cursor.execute(statement)
+                sql_file = sql_directory / file_name
 
-            print(f"Executed SQL file: {sql_file_name}")
-            print(f"Processing date: {run_date}")
+                if not sql_file.is_file():
+                    raise FileNotFoundError(
+                        f"SQL file not found: {sql_file}"
+                    )
 
-        except Exception:
-            connection.rollback()
-            raise
+                sql = sql_file.read_text(encoding="utf-8")
+
+                if settings["run_date"]:
+                    sql = sql.replace(
+                        "{{RUN_DATE}}",
+                        settings["run_date"],
+                    )
+
+                statements = hook.split_sql_string(sql)
+
+                print(f"Executing transformation: {file_name}")
+
+                for statement in statements:
+                    if statement.strip():
+                        cursor.execute(statement)
+
+                print(f"Completed transformation: {file_name}")
 
         finally:
             cursor.close()
             connection.close()
 
-    # BRONZE AND SILVER SETUP / TRANSFORMATION
-
-    bronze_setup = execute_sql_file.override(
-        task_id="bronze_setup"
-    )("01_Bronze_Setup.sql")
-
-    silver_setup = execute_sql_file.override(
-        task_id="silver_setup"
-    )("02_Silver_Setup.sql")
-
-    silver_transformation = execute_sql_file.override(
-        task_id="silver_transformation"
-    )("03_Silver_Transformation.sql")
+    sql_pipeline = execute_sql_pipeline()
 
     # ========================================================
-    # 7. QUARANTINE SUMMARY FOR CURRENT RUN
+    # 8. DAILY SALES RECONCILIATION
     # ========================================================
 
     @task
-    def quarantine_summary():
+    def reconcile_daily_sales():
+
+        settings = get_run_settings()
+
+        if settings["load_mode"] != "daily":
+            print("Daily reconciliation skipped for historical mode.")
+            return
 
         task_config = read_config()
-
-        run_date = get_processing_date()
-
-        hook = SnowflakeHook(
-            snowflake_conn_id=task_config["snowflake_connection_id"]
-        )
-
-        quarantine_table = (
-            f'{task_config["database"]}.'
-            f'{task_config["silver_schema"]}.'
-            "QUARANTINE_RECORDS"
-        )
-
-        query = f"""
-            SELECT
-                SOURCE_FILE,
-                REASON,
-                COUNT(*) AS QUARANTINED_COUNT
-            FROM {quarantine_table}
-            WHERE
-                REGEXP_SUBSTR(SOURCE_FILE, '[0-9]{{8}}') = '{run_date}'
-                OR SOURCE_FILE ILIKE '%store_region_mapping.csv'
-                OR (
-                    '{run_date}' = '20261001'
-                    AND SOURCE_FILE ILIKE '%store_master_20260924.csv'
-                )
-            GROUP BY
-                SOURCE_FILE,
-                REASON
-            ORDER BY
-                SOURCE_FILE,
-                REASON
-        """
-
-        results = hook.get_records(query)
-
-        print("===== QUARANTINE SUMMARY =====")
-        print(f"Processing date: {run_date}")
-
-        total_records = 0
-
-        for source_file, reason, count in results:
-
-            total_records += count
-
-            print(
-                f"File: {source_file} | "
-                f"Reason: {reason} | "
-                f"Count: {count}"
-            )
-
-        print(
-            f"Total quarantined records: {total_records}"
-        )
-
-    quarantine_report = quarantine_summary()
-
-    # ========================================================
-    # 8. GOLD SETUP AND TRANSFORMATION
-    # ========================================================
-
-    gold_setup = execute_sql_file.override(
-        task_id="gold_setup"
-    )("04_Gold_Setup.sql")
-
-    gold_transformation = execute_sql_file.override(
-        task_id="gold_transformation"
-    )("05_Gold_Transformation.sql")
-
-    # ========================================================
-    # 9. SALES RECONCILIATION FOR CURRENT RUN DATE
-    # ========================================================
-
-    @task
-    def reconcile_sales():
-
-        task_config = read_config()
-
-        run_date = get_processing_date()
+        run_date = settings["run_date"]
 
         hook = SnowflakeHook(
             snowflake_conn_id=task_config["snowflake_connection_id"]
@@ -487,41 +487,27 @@ def assignment_2_3_pipeline():
                 JOIN {date_dimension} D
                     ON F.DATE_KEY = D.DATE_KEY
                 WHERE D.FULL_DATE = TO_DATE('{run_date}', 'YYYYMMDD')
+                  AND COALESCE(F.SOURCE_SYSTEM, 'DAILY') = 'DAILY'
                 GROUP BY D.FULL_DATE
             )
 
             SELECT
-                COALESCE(
-                    S.BUSINESS_DATE,
-                    G.BUSINESS_DATE
-                ) AS BUSINESS_DATE,
-
-                COALESCE(S.NET_SALES, 0) AS SILVER_NET_SALES,
-
-                COALESCE(G.NET_SALES, 0) AS GOLD_NET_SALES,
-
+                COALESCE(S.BUSINESS_DATE, G.BUSINESS_DATE),
+                COALESCE(S.NET_SALES, 0),
+                COALESCE(G.NET_SALES, 0),
                 COALESCE(S.NET_SALES, 0)
-                    - COALESCE(G.NET_SALES, 0) AS DIFFERENCE
-
+                    - COALESCE(G.NET_SALES, 0)
             FROM SILVER_TOTAL S
-
             FULL OUTER JOIN GOLD_TOTAL G
                 ON S.BUSINESS_DATE = G.BUSINESS_DATE
-
-            ORDER BY BUSINESS_DATE
         """
 
         results = hook.get_records(query)
 
         if not results:
             raise ValueError(
-                f"Reconciliation returned no results for {run_date}."
+                f"No reconciliation results for {run_date}."
             )
-
-        all_matched = True
-
-        print("===== SALES RECONCILIATION =====")
-        print(f"Processing date: {run_date}")
 
         for business_date, silver_total, gold_total, difference in results:
 
@@ -536,39 +522,22 @@ def assignment_2_3_pipeline():
                 difference is None
                 or abs(float(difference)) > 0.01
             ):
-                all_matched = False
+                raise ValueError(
+                    f"Sales reconciliation failed for {business_date}."
+                )
 
-        if not all_matched:
-            raise ValueError(
-                f"Sales reconciliation failed for {run_date}. "
-                "Silver and Gold totals do not match."
-            )
+        print(f"Daily reconciliation passed for {run_date}.")
 
-        print(
-            f"Sales reconciliation passed for {run_date}."
-        )
-
-    reconciliation = reconcile_sales()
+    reconciliation = reconcile_daily_sales()
 
     # ========================================================
-    # 10. TASK DEPENDENCIES
+    # 9. TASK DEPENDENCIES
     # ========================================================
 
-    bronze_setup >> silver_setup
-
-    silver_setup >> wait_for_files
-
+    database_setup >> wait_for_files
     wait_for_files >> bronze_loads
-
-    bronze_loads >> silver_transformation
-
-    silver_transformation >> quarantine_report
-
-    quarantine_report >> gold_setup
-
-    gold_setup >> gold_transformation
-
-    gold_transformation >> reconciliation
+    bronze_loads >> sql_pipeline
+    sql_pipeline >> reconciliation
 
 
 assignment_2_3_pipeline()

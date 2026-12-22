@@ -25,10 +25,8 @@ CREATE TABLE IF NOT EXISTS SILVER_3.ITEM_MASTER_CLEAN (
     INGESTED_AT TIMESTAMP_NTZ
 );
 
--- Support older table definitions.
 ALTER TABLE SILVER_3.ITEM_MASTER_CLEAN
     ADD COLUMN IF NOT EXISTS SNAPSHOT_DATE DATE;
-
 
 -- ============================================================
 -- 2. STORE MASTER CLEAN
@@ -59,7 +57,6 @@ CREATE TABLE IF NOT EXISTS SILVER_3.STORE_MASTER_CLEAN (
 ALTER TABLE SILVER_3.STORE_MASTER_CLEAN
     ADD COLUMN IF NOT EXISTS SNAPSHOT_DATE DATE;
 
-
 -- ============================================================
 -- 3. STORE REGION MAPPING CLEAN
 -- ============================================================
@@ -74,9 +71,8 @@ CREATE TABLE IF NOT EXISTS SILVER_3.STORE_REGION_MAPPING_CLEAN (
     INGESTED_AT TIMESTAMP_NTZ
 );
 
-
 -- ============================================================
--- 4. POS SALES CLEAN
+-- 4. DAILY POS SALES CLEAN
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS SILVER_3.POS_SALES_CLEAN (
@@ -102,9 +98,49 @@ CREATE TABLE IF NOT EXISTS SILVER_3.POS_SALES_CLEAN (
     INGESTED_AT TIMESTAMP_NTZ
 );
 
+-- ============================================================
+-- 5. HISTORICAL SALES CLEAN
+-- Unified line-level structure for XSTORE, NCR and OMS.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS SILVER_3.HISTORICAL_SALES_CLEAN (
+    SOURCE_SYSTEM VARCHAR,
+    SOURCE_CHANNEL VARCHAR,
+
+    TRANSACTION_ID VARCHAR,
+    LINE_ID VARCHAR,
+
+    LOCATION_ID NUMBER,
+    BUSINESS_DATE DATE,
+    TRANSACTION_DATETIME TIMESTAMP_NTZ,
+
+    ITEM_ID VARCHAR,
+    ITEM_SCAN_ID VARCHAR,
+
+    QUANTITY NUMBER(18,3),
+    UNIT_PRICE NUMBER(18,2),
+    EXTENDED_AMOUNT NUMBER(18,2),
+    DISCOUNT_AMOUNT NUMBER(18,2),
+    TAX_AMOUNT NUMBER(18,2),
+    NET_AMOUNT NUMBER(18,2),
+
+    CURRENCY VARCHAR,
+    TRANSACTION_TYPE VARCHAR,
+    ORDER_STATUS VARCHAR,
+    CUSTOMER_SEGMENT VARCHAR,
+    CASHIER_ID VARCHAR,
+
+    SOURCE_FILE VARCHAR,
+    SOURCE_ROW_NUMBER NUMBER,
+    INGESTED_AT TIMESTAMP_NTZ
+);
+
+-- Support future additions without replacing existing data.
+ALTER TABLE SILVER_3.HISTORICAL_SALES_CLEAN
+    ADD COLUMN IF NOT EXISTS SOURCE_CHANNEL VARCHAR;
 
 -- ============================================================
--- 5. INVENTORY SNAPSHOT CLEAN
+-- 6. INVENTORY SNAPSHOT CLEAN
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS SILVER_3.INVENTORY_SNAPSHOT_CLEAN (
@@ -118,9 +154,8 @@ CREATE TABLE IF NOT EXISTS SILVER_3.INVENTORY_SNAPSHOT_CLEAN (
     INGESTED_AT TIMESTAMP_NTZ
 );
 
-
 -- ============================================================
--- 6. QUARANTINE RECORDS
+-- 7. QUARANTINE RECORDS
 -- Stores rejected and duplicate source records.
 -- ============================================================
 

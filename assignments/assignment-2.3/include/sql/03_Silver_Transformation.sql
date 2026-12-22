@@ -1,4 +1,3 @@
-
 -- ============================================================
 -- ASSIGNMENT 2.3: SILVER LAYER TRANSFORMATIONS
 -- Database: RETAIL_DW

@@ -1,3 +1,4 @@
+
 {
   "snowflake_connection_id": "snowflake_conn",
   "filesystem_connection_id": "fs_default",
@@ -24,50 +25,35 @@
       "folder": "item_master",
       "table": "ITEM_MASTER_RAW",
       "stage_folder": "ITEM_MASTER",
-      "columns": [
-        "ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL",
-        "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"
-      ]
+      "columns": ["ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL", "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"]
     },
     {
       "file": "item_master_20261002.csv",
       "folder": "item_master",
       "table": "ITEM_MASTER_RAW",
       "stage_folder": "ITEM_MASTER",
-      "columns": [
-        "ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL",
-        "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"
-      ]
+      "columns": ["ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL", "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"]
     },
     {
       "file": "item_master_20261003.csv",
       "folder": "item_master",
       "table": "ITEM_MASTER_RAW",
       "stage_folder": "ITEM_MASTER",
-      "columns": [
-        "ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL",
-        "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"
-      ]
+      "columns": ["ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL", "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"]
     },
     {
       "file": "item_master_20261004.csv",
       "folder": "item_master",
       "table": "ITEM_MASTER_RAW",
       "stage_folder": "ITEM_MASTER",
-      "columns": [
-        "ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL",
-        "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"
-      ]
+      "columns": ["ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL", "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"]
     },
     {
       "file": "item_master_20261005.csv",
       "folder": "item_master",
       "table": "ITEM_MASTER_RAW",
       "stage_folder": "ITEM_MASTER",
-      "columns": [
-        "ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL",
-        "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"
-      ]
+      "columns": ["ITEM_ID", "ITEM_PARENT", "ITEM_LEVEL", "DEPT_ID", "CLASS_ID", "SUBCLASS_ID"]
     },
 
     {
@@ -75,35 +61,21 @@
       "folder": "store_master",
       "table": "STORE_MASTER_RAW",
       "stage_folder": "STORE_MASTER",
-      "columns": [
-        "STORE_ID", "STORE_NAME", "STORE_NAME10", "STORE_TYPE",
-        "DISTRICT_ID", "CHANNEL_ID", "CURRENCY_CODE",
-        "STORE_OPEN_DATE", "STORE_CLOSE_DATE", "COUNTRY",
-        "STATE", "CITY", "POSTAL_CODE", "TOTAL_SQUARE_FT",
-        "COMP_FLAG"
-      ]
+      "columns": ["STORE_ID", "STORE_NAME", "STORE_NAME10", "STORE_TYPE", "DISTRICT_ID", "CHANNEL_ID", "CURRENCY_CODE", "STORE_OPEN_DATE", "STORE_CLOSE_DATE", "COUNTRY", "STATE", "CITY", "POSTAL_CODE", "TOTAL_SQUARE_FT", "COMP_FLAG"]
     },
     {
       "file": "store_master_20261001.csv",
       "folder": "store_master",
       "table": "STORE_MASTER_RAW",
       "stage_folder": "STORE_MASTER",
-      "columns": [
-        "STORE_ID", "STORE_NAME", "STORE_NAME10", "STORE_TYPE",
-        "DISTRICT_ID", "CHANNEL_ID", "CURRENCY_CODE",
-        "STORE_OPEN_DATE", "STORE_CLOSE_DATE", "COUNTRY",
-        "STATE", "CITY", "POSTAL_CODE", "TOTAL_SQUARE_FT",
-        "COMP_FLAG"
-      ]
+      "columns": ["STORE_ID", "STORE_NAME", "STORE_NAME10", "STORE_TYPE", "DISTRICT_ID", "CHANNEL_ID", "CURRENCY_CODE", "STORE_OPEN_DATE", "STORE_CLOSE_DATE", "COUNTRY", "STATE", "CITY", "POSTAL_CODE", "TOTAL_SQUARE_FT", "COMP_FLAG"]
     },
     {
       "file": "store_region_mapping.csv",
       "folder": "store_master",
       "table": "STORE_REGION_MAPPING_RAW",
       "stage_folder": "STORE_REGION_MAPPING",
-      "columns": [
-        "STORE_ID", "STORE_CODE", "REGION_NAME", "DISTRICT_NAME"
-      ]
+      "columns": ["STORE_ID", "STORE_CODE", "REGION_NAME", "DISTRICT_NAME"]
     },
 
     {
@@ -111,65 +83,35 @@
       "folder": "pos_sales",
       "table": "POS_SALES_RAW",
       "stage_folder": "POS_SALES",
-      "columns": [
-        "LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE",
-        "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME",
-        "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY",
-        "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT",
-        "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"
-      ]
+      "columns": ["LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE", "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY", "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT", "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"]
     },
     {
       "file": "pos_sales_20261002.csv",
       "folder": "pos_sales",
       "table": "POS_SALES_RAW",
       "stage_folder": "POS_SALES",
-      "columns": [
-        "LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE",
-        "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME",
-        "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY",
-        "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT",
-        "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"
-      ]
+      "columns": ["LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE", "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY", "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT", "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"]
     },
     {
       "file": "pos_sales_20261003.csv",
       "folder": "pos_sales",
       "table": "POS_SALES_RAW",
       "stage_folder": "POS_SALES",
-      "columns": [
-        "LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE",
-        "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME",
-        "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY",
-        "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT",
-        "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"
-      ]
+      "columns": ["LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE", "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY", "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT", "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"]
     },
     {
       "file": "pos_sales_20261004.csv",
       "folder": "pos_sales",
       "table": "POS_SALES_RAW",
       "stage_folder": "POS_SALES",
-      "columns": [
-        "LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE",
-        "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME",
-        "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY",
-        "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT",
-        "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"
-      ]
+      "columns": ["LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE", "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY", "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT", "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"]
     },
     {
       "file": "pos_sales_20261005.csv",
       "folder": "pos_sales",
       "table": "POS_SALES_RAW",
       "stage_folder": "POS_SALES",
-      "columns": [
-        "LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE",
-        "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME",
-        "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY",
-        "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT",
-        "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"
-      ]
+      "columns": ["LOCATION_ID", "WORKSTATION_ID", "TRANSACTION_SEQUENCE", "LINE_SEQUENCE", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANSACTION_TYPE", "ITEM_ID", "ITEM_SCAN_ID", "QUANTITY", "UNIT_PRICE", "EXTENDED_AMOUNT", "DISCOUNT_AMOUNT", "TAX_AMOUNT", "NET_AMOUNT", "CURRENCY", "CASHIER_ID"]
     },
 
     {
@@ -177,50 +119,131 @@
       "folder": "inventory_snapshot",
       "table": "INVENTORY_SNAPSHOT_RAW",
       "stage_folder": "INVENTORY_SNAPSHOT",
-      "columns": [
-        "ITEM_ID", "LOCATION_ID", "LOCATION_TYPE",
-        "SNAPSHOT_DATE", "STOCK_ON_HAND"
-      ]
+      "columns": ["ITEM_ID", "LOCATION_ID", "LOCATION_TYPE", "SNAPSHOT_DATE", "STOCK_ON_HAND"]
     },
     {
       "file": "inventory_snapshot_20261002.csv",
       "folder": "inventory_snapshot",
       "table": "INVENTORY_SNAPSHOT_RAW",
       "stage_folder": "INVENTORY_SNAPSHOT",
-      "columns": [
-        "ITEM_ID", "LOCATION_ID", "LOCATION_TYPE",
-        "SNAPSHOT_DATE", "STOCK_ON_HAND"
-      ]
+      "columns": ["ITEM_ID", "LOCATION_ID", "LOCATION_TYPE", "SNAPSHOT_DATE", "STOCK_ON_HAND"]
     },
     {
       "file": "inventory_snapshot_20261003.csv",
       "folder": "inventory_snapshot",
       "table": "INVENTORY_SNAPSHOT_RAW",
       "stage_folder": "INVENTORY_SNAPSHOT",
-      "columns": [
-        "ITEM_ID", "LOCATION_ID", "LOCATION_TYPE",
-        "SNAPSHOT_DATE", "STOCK_ON_HAND"
-      ]
+      "columns": ["ITEM_ID", "LOCATION_ID", "LOCATION_TYPE", "SNAPSHOT_DATE", "STOCK_ON_HAND"]
     },
     {
       "file": "inventory_snapshot_20261004.csv",
       "folder": "inventory_snapshot",
       "table": "INVENTORY_SNAPSHOT_RAW",
       "stage_folder": "INVENTORY_SNAPSHOT",
-      "columns": [
-        "ITEM_ID", "LOCATION_ID", "LOCATION_TYPE",
-        "SNAPSHOT_DATE", "STOCK_ON_HAND"
-      ]
+      "columns": ["ITEM_ID", "LOCATION_ID", "LOCATION_TYPE", "SNAPSHOT_DATE", "STOCK_ON_HAND"]
     },
     {
       "file": "inventory_snapshot_20261005.csv",
       "folder": "inventory_snapshot",
       "table": "INVENTORY_SNAPSHOT_RAW",
       "stage_folder": "INVENTORY_SNAPSHOT",
-      "columns": [
-        "ITEM_ID", "LOCATION_ID", "LOCATION_TYPE",
-        "SNAPSHOT_DATE", "STOCK_ON_HAND"
-      ]
+      "columns": ["ITEM_ID", "LOCATION_ID", "LOCATION_TYPE", "SNAPSHOT_DATE", "STOCK_ON_HAND"]
+    },
+
+    {
+      "file": "SA_TRAN_ITEM_2024.psv",
+      "folder": "history/pos_xstore",
+      "table": "XSTORE_SALES_RAW",
+      "stage_folder": "XSTORE_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.XSTORE_PSV_FORMAT",
+      "source_system": "XSTORE",
+      "historical": true,
+      "trailer_prefix": "T",
+      "columns": ["RTL_LOC_ID", "WKSTN_ID", "TRANS_SEQ", "RTRANS_LINEITM_SEQ", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANS_TYPCODE", "ITEM_ID", "ITEM_SCAN_ID", "QTY", "UNIT_PRICE", "EXTENDED_AMT", "DISCOUNT_AMT", "TAX_AMT", "NET_AMT", "CURRENCY", "CASHIER_ID", "VOID_FLAG", "POST_VOID_FLAG"]
+    },
+    {
+      "file": "SA_TRAN_ITEM_2025.psv",
+      "folder": "history/pos_xstore",
+      "table": "XSTORE_SALES_RAW",
+      "stage_folder": "XSTORE_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.XSTORE_PSV_FORMAT",
+      "source_system": "XSTORE",
+      "historical": true,
+      "trailer_prefix": "T",
+      "columns": ["RTL_LOC_ID", "WKSTN_ID", "TRANS_SEQ", "RTRANS_LINEITM_SEQ", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANS_TYPCODE", "ITEM_ID", "ITEM_SCAN_ID", "QTY", "UNIT_PRICE", "EXTENDED_AMT", "DISCOUNT_AMT", "TAX_AMT", "NET_AMT", "CURRENCY", "CASHIER_ID", "VOID_FLAG", "POST_VOID_FLAG"]
+    },
+    {
+      "file": "SA_TRAN_ITEM_2026.psv",
+      "folder": "history/pos_xstore",
+      "table": "XSTORE_SALES_RAW",
+      "stage_folder": "XSTORE_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.XSTORE_PSV_FORMAT",
+      "source_system": "XSTORE",
+      "historical": true,
+      "trailer_prefix": "T",
+      "columns": ["RTL_LOC_ID", "WKSTN_ID", "TRANS_SEQ", "RTRANS_LINEITM_SEQ", "BUSINESS_DATE", "BEGIN_DATETIME", "TRANS_TYPCODE", "ITEM_ID", "ITEM_SCAN_ID", "QTY", "UNIT_PRICE", "EXTENDED_AMT", "DISCOUNT_AMT", "TAX_AMT", "NET_AMT", "CURRENCY", "CASHIER_ID", "VOID_FLAG", "POST_VOID_FLAG"]
+    },
+
+    {
+      "file": "NCR_SALES_JOURNAL_2024.csv",
+      "folder": "history/pos_ncr",
+      "table": "NCR_SALES_RAW",
+      "stage_folder": "NCR_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.HISTORICAL_CSV_FORMAT",
+      "source_system": "NCR",
+      "historical": true,
+      "columns": ["STORENUMBER", "REGISTER", "TXNNUMBER", "LINENUMBER", "TXNDATE", "TXNTIME", "SKU", "UPC", "QTY", "PRICE", "DISCOUNT", "EXTPRICE", "TXNTYPE", "DEPTOVERRIDE", "CASHIER"]
+    },
+    {
+      "file": "NCR_SALES_JOURNAL_2025.csv",
+      "folder": "history/pos_ncr",
+      "table": "NCR_SALES_RAW",
+      "stage_folder": "NCR_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.HISTORICAL_CSV_FORMAT",
+      "source_system": "NCR",
+      "historical": true,
+      "columns": ["STORENUMBER", "REGISTER", "TXNNUMBER", "LINENUMBER", "TXNDATE", "TXNTIME", "SKU", "UPC", "QTY", "PRICE", "DISCOUNT", "EXTPRICE", "TXNTYPE", "DEPTOVERRIDE", "CASHIER"]
+    },
+    {
+      "file": "NCR_SALES_JOURNAL_2026.csv",
+      "folder": "history/pos_ncr",
+      "table": "NCR_SALES_RAW",
+      "stage_folder": "NCR_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.HISTORICAL_CSV_FORMAT",
+      "source_system": "NCR",
+      "historical": true,
+      "columns": ["STORENUMBER", "REGISTER", "TXNNUMBER", "LINENUMBER", "TXNDATE", "TXNTIME", "SKU", "UPC", "QTY", "PRICE", "DISCOUNT", "EXTPRICE", "TXNTYPE", "DEPTOVERRIDE", "CASHIER"]
+    },
+
+    {
+      "file": "WEB_ORDER_LINES_2024.csv",
+      "folder": "history/oms",
+      "table": "OMS_SALES_RAW",
+      "stage_folder": "OMS_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.HISTORICAL_CSV_FORMAT",
+      "source_system": "OMS",
+      "historical": true,
+      "columns": ["ORDER_ID", "LINE_NO", "ORDERED_AT_UTC", "BUSINESS_DATE", "SKU", "UPC", "QTY", "UNIT_PRICE_CENTS", "DISCOUNT_CENTS", "TAX_CENTS", "CURRENCY", "SHIP_NODE", "ORDER_STATUS", "CUSTOMER_SEGMENT"]
+    },
+    {
+      "file": "WEB_ORDER_LINES_2025.csv",
+      "folder": "history/oms",
+      "table": "OMS_SALES_RAW",
+      "stage_folder": "OMS_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.HISTORICAL_CSV_FORMAT",
+      "source_system": "OMS",
+      "historical": true,
+      "columns": ["ORDER_ID", "LINE_NO", "ORDERED_AT_UTC", "BUSINESS_DATE", "SKU", "UPC", "QTY", "UNIT_PRICE_CENTS", "DISCOUNT_CENTS", "TAX_CENTS", "CURRENCY", "SHIP_NODE", "ORDER_STATUS", "CUSTOMER_SEGMENT"]
+    },
+    {
+      "file": "WEB_ORDER_LINES_2026.csv",
+      "folder": "history/oms",
+      "table": "OMS_SALES_RAW",
+      "stage_folder": "OMS_SALES",
+      "file_format": "RETAIL_DW.BRONZE_3.HISTORICAL_CSV_FORMAT",
+      "source_system": "OMS",
+      "historical": true,
+      "columns": ["ORDER_ID", "LINE_NO", "ORDERED_AT_UTC", "BUSINESS_DATE", "SKU", "UPC", "QTY", "UNIT_PRICE_CENTS", "DISCOUNT_CENTS", "TAX_CENTS", "CURRENCY", "SHIP_NODE", "ORDER_STATUS", "CUSTOMER_SEGMENT"]
     }
   ]
 }

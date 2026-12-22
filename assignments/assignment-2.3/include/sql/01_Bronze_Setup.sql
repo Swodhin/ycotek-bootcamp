@@ -124,3 +124,102 @@ CREATE FILE FORMAT IF NOT EXISTS BRONZE_3.CSV_FORMAT
 
 CREATE STAGE IF NOT EXISTS BRONZE_3.RETAIL_STAGE
     FILE_FORMAT = BRONZE_3.CSV_FORMAT;
+
+-- ============================================================
+-- 8. HISTORICAL XSTORE RAW
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS BRONZE_3.XSTORE_SALES_RAW (
+    RTL_LOC_ID           VARCHAR,
+    WKSTN_ID             VARCHAR,
+    TRANS_SEQ            VARCHAR,
+    RTRANS_LINEITM_SEQ   VARCHAR,
+    BUSINESS_DATE        VARCHAR,
+    BEGIN_DATETIME       VARCHAR,
+    TRANS_TYPCODE        VARCHAR,
+    ITEM_ID              VARCHAR,
+    ITEM_SCAN_ID         VARCHAR,
+    QTY                  VARCHAR,
+    UNIT_PRICE           VARCHAR,
+    EXTENDED_AMT         VARCHAR,
+    DISCOUNT_AMT         VARCHAR,
+    TAX_AMT              VARCHAR,
+    NET_AMT              VARCHAR,
+    CURRENCY             VARCHAR,
+    CASHIER_ID           VARCHAR,
+    VOID_FLAG            VARCHAR,
+    POST_VOID_FLAG       VARCHAR,
+    SOURCE_FILE          VARCHAR,
+    SOURCE_ROW_NUMBER    NUMBER,
+    INGESTED_AT          TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- ============================================================
+-- 9. HISTORICAL NCR RAW
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS BRONZE_3.NCR_SALES_RAW (
+    STORENUMBER          VARCHAR,
+    REGISTER             VARCHAR,
+    TXNNUMBER            VARCHAR,
+    LINENUMBER           VARCHAR,
+    TXNDATE              VARCHAR,
+    TXNTIME              VARCHAR,
+    SKU                  VARCHAR,
+    UPC                  VARCHAR,
+    QTY                  VARCHAR,
+    PRICE                VARCHAR,
+    DISCOUNT             VARCHAR,
+    EXTPRICE             VARCHAR,
+    TXNTYPE              VARCHAR,
+    DEPTOVERRIDE         VARCHAR,
+    CASHIER              VARCHAR,
+    SOURCE_FILE          VARCHAR,
+    SOURCE_ROW_NUMBER    NUMBER,
+    INGESTED_AT          TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- ============================================================
+-- 10. HISTORICAL OMS RAW
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS BRONZE_3.OMS_SALES_RAW (
+    ORDER_ID             VARCHAR,
+    LINE_NO              VARCHAR,
+    ORDERED_AT_UTC       VARCHAR,
+    BUSINESS_DATE        VARCHAR,
+    SKU                  VARCHAR,
+    UPC                  VARCHAR,
+    QTY                  VARCHAR,
+    UNIT_PRICE_CENTS     VARCHAR,
+    DISCOUNT_CENTS       VARCHAR,
+    TAX_CENTS            VARCHAR,
+    CURRENCY             VARCHAR,
+    SHIP_NODE            VARCHAR,
+    ORDER_STATUS         VARCHAR,
+    CUSTOMER_SEGMENT     VARCHAR,
+    SOURCE_FILE          VARCHAR,
+    SOURCE_ROW_NUMBER    NUMBER,
+    INGESTED_AT          TIMESTAMP_NTZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+-- ============================================================
+-- 11. HISTORICAL FILE FORMATS
+-- ============================================================
+
+CREATE OR REPLACE FILE FORMAT BRONZE_3.XSTORE_PSV_FORMAT
+    TYPE = CSV
+    FIELD_DELIMITER = '|'
+    SKIP_HEADER = 2
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+    EMPTY_FIELD_AS_NULL = TRUE
+    TRIM_SPACE = TRUE
+    ERROR_ON_COLUMN_COUNT_MISMATCH = FALSE;
+
+CREATE FILE FORMAT IF NOT EXISTS BRONZE_3.HISTORICAL_CSV_FORMAT
+    TYPE = CSV
+    FIELD_DELIMITER = ','
+    SKIP_HEADER = 1
+    FIELD_OPTIONALLY_ENCLOSED_BY = '"'
+    EMPTY_FIELD_AS_NULL = TRUE
+    TRIM_SPACE = TRUE;
